@@ -17,9 +17,9 @@ public class BookRepository {
 
 
     public Book save(Book book) {
-        long bookId = bookIdGenerator.incrementAndGet();
+        long bookId = idGenerator.incrementAndGet();
         book.setId(bookId);
-        bookMap.put(bookId, book);
+        store.put(bookId, book);
         return book;
     }
 
@@ -31,7 +31,7 @@ public class BookRepository {
         return new ArrayList<>(store.values());
     }
 
-    public void deleteById(Long id) {
+    public boolean deleteById(Long id) {
         return store.remove(id) != null;
     }
 

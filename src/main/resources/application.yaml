@@ -1,3 +1,7 @@
+app:
+  name: 图书管理系统
+  version: 1.0.0
+
 spring:
-  application:
-    name: demo
+  profiles:
+    active: dev  # 默认激活 dev 环境
