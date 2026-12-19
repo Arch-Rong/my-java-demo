@@ -4,7 +4,15 @@ server:
 logging:
   level:
     com.example.bookmanager: DEBUG
-    
+
+spring:
+  datasource:
+    # 本机 Docker MySQL，映射端口 3308（避免与 3306/3307/13306 冲突）
+    url: jdbc:mysql://localhost:3308/book_demo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: book_app
+    password: book_app_local
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
 app:
   author: 开发团队
-  description: 开发环境 - 使用内存存储
+  description: 开发环境 - Docker MySQL（localhost:3308）

@@ -1,71 +1,99 @@
 package com.example.bookmanager.repository;
 
 import com.example.bookmanager.model.Book;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class BookRepository {
-    // 使用内存存储模拟数据库（后续课程会替换为真实数据库）
-    private final Map<Long, Book> store = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
 
+    private final JdbcTemplate jdbcTemplate;
+
+    private static final RowMapper<Book> BOOK_ROW_MAPPER = (rs, rowNum) -> {
+        Book book = new Book();
+        book.setId(rs.getLong("id"));
+        book.setTitle(rs.getString("title"));
+        book.setAuthor(rs.getString("author"));
+        book.setPrice(rs.getDouble("price"));
+        book.setStock(rs.getInt("stock"));
+        return book;
+    };
+
+    public BookRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
     public Book save(Book book) {
-        long bookId = idGenerator.incrementAndGet();
-        book.setId(bookId);
-        store.put(bookId, book);
+        KeyHolder keyHolder = new GeneratedKeyHolder();
+        jdbcTemplate.update(connection -> {
+            PreparedStatement ps = connection.prepareStatement(
+                    "INSERT INTO book (title, author, price, stock) VALUES (?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, book.getTitle());
+            ps.setString(2, book.getAuthor());
+            ps.setDouble(3, book.getPrice());
+            ps.setInt(4, book.getStock());
+            return ps;
+        }, keyHolder);
+        Number key = keyHolder.getKey();
+        if (key != null) {
+            book.setId(key.longValue());
+        }
         return book;
     }
 
     public Book findById(Long id) {
-        return store.get(id);
+        List<Book> books = jdbcTemplate.query(
+                "SELECT id, title, author, price, stock FROM book WHERE id = ?",
+                BOOK_ROW_MAPPER,
+                id);
+        return books.isEmpty() ? null : books.get(0);
     }
 
     public List<Book> findAll() {
-        return new ArrayList<>(store.values());
+        return jdbcTemplate.query(
+                "SELECT id, title, author, price, stock FROM book ORDER BY id",
+                BOOK_ROW_MAPPER);
     }
 
     public boolean deleteById(Long id) {
-        return store.remove(id) != null;
+        return jdbcTemplate.update("DELETE FROM book WHERE id = ?", id) > 0;
     }
 
     public void deleteAll() {
-        store.clear();
+        jdbcTemplate.update("DELETE FROM book");
     }
 
-     public Book update(Book book) {
-        if (store.containsKey(book.getId())) {
-            store.put(book.getId(), book);
-            return book;
-        }
-        return null;
+    public Book update(Book book) {
+        int rows = jdbcTemplate.update(
+                "UPDATE book SET title = ?, author = ?, price = ?, stock = ? WHERE id = ?",
+                book.getTitle(),
+                book.getAuthor(),
+                book.getPrice(),
+                book.getStock(),
+                book.getId());
+        return rows > 0 ? book : null;
     }
 
-     // 按作者查询
     public List<Book> findByAuthor(String author) {
-        List<Book> result = new ArrayList<>();
-        for (Book book : store.values()) {
-            if (author.equals(book.getAuthor())) {
-                result.add(book);
-            }
-        }
-        return result;
+        return jdbcTemplate.query(
+                "SELECT id, title, author, price, stock FROM book WHERE author = ? ORDER BY id",
+                BOOK_ROW_MAPPER,
+                author);
     }
 
-        // 按价格范围查询
     public List<Book> findByPriceRange(Double min, Double max) {
-        List<Book> result = new ArrayList<>();
-        for (Book book : store.values()) {
-            if (book.getPrice() >= min && book.getPrice() <= max) {
-                result.add(book);
-            }
-        }
-        return result;
+        return jdbcTemplate.query(
+                "SELECT id, title, author, price, stock FROM book WHERE price BETWEEN ? AND ? ORDER BY id",
+                BOOK_ROW_MAPPER,
+                min,
+                max);
     }
 }
