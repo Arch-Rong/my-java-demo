@@ -23,6 +23,7 @@ public class BookRepository {
         book.setAuthor(rs.getString("author"));
         book.setPrice(rs.getDouble("price"));
         book.setStock(rs.getInt("stock"));
+        book.setContent(rs.getString("content"));
         return book;
     };
 
@@ -34,12 +35,13 @@ public class BookRepository {
         KeyHolder keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO book (title, author, price, stock) VALUES (?, ?, ?, ?)",
+                    "INSERT INTO book (title, author, price, stock, content) VALUES (?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setString(1, book.getTitle());
             ps.setString(2, book.getAuthor());
             ps.setDouble(3, book.getPrice());
             ps.setInt(4, book.getStock());
+            ps.setString(5, book.getContent());
             return ps;
         }, keyHolder);
         Number key = keyHolder.getKey();
@@ -51,7 +53,7 @@ public class BookRepository {
 
     public Book findById(Long id) {
         List<Book> books = jdbcTemplate.query(
-                "SELECT id, title, author, price, stock FROM book WHERE id = ?",
+                "SELECT id, title, author, price, stock, content FROM book WHERE id = ?",
                 BOOK_ROW_MAPPER,
                 id);
         return books.isEmpty() ? null : books.get(0);
@@ -59,7 +61,7 @@ public class BookRepository {
 
     public List<Book> findAll() {
         return jdbcTemplate.query(
-                "SELECT id, title, author, price, stock FROM book ORDER BY id",
+                "SELECT id, title, author, price, stock, content FROM book ORDER BY id",
                 BOOK_ROW_MAPPER);
     }
 
@@ -73,25 +75,26 @@ public class BookRepository {
 
     public Book update(Book book) {
         int rows = jdbcTemplate.update(
-                "UPDATE book SET title = ?, author = ?, price = ?, stock = ? WHERE id = ?",
+                "UPDATE book SET title = ?, author = ?, price = ?, stock = ?, content = ? WHERE id = ?",
                 book.getTitle(),
                 book.getAuthor(),
                 book.getPrice(),
                 book.getStock(),
+                book.getContent(),
                 book.getId());
         return rows > 0 ? book : null;
     }
 
     public List<Book> findByAuthor(String author) {
         return jdbcTemplate.query(
-                "SELECT id, title, author, price, stock FROM book WHERE author = ? ORDER BY id",
+                "SELECT id, title, author, price, stock, content FROM book WHERE author = ? ORDER BY id",
                 BOOK_ROW_MAPPER,
                 author);
     }
 
     public List<Book> findByPriceRange(Double min, Double max) {
         return jdbcTemplate.query(
-                "SELECT id, title, author, price, stock FROM book WHERE price BETWEEN ? AND ? ORDER BY id",
+                "SELECT id, title, author, price, stock, content FROM book WHERE price BETWEEN ? AND ? ORDER BY id",
                 BOOK_ROW_MAPPER,
                 min,
                 max);

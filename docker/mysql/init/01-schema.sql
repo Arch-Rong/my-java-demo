@@ -4,9 +4,10 @@ CREATE TABLE IF NOT EXISTS book (
   title VARCHAR(200) NOT NULL,
   author VARCHAR(100) NOT NULL,
   price DOUBLE NOT NULL,
-  stock INT NOT NULL
+  stock INT NOT NULL,
+  content TEXT NULL COMMENT '书的内容'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO book (title, author, price, stock) VALUES
-  ('Spring Boot 实战', '汪云飞', 79.00, 10),
-  ('深入理解 Java 虚拟机', '周志明', 129.00, 5);
+INSERT INTO book (title, author, price, stock, content) VALUES
+  ('Spring Boot 实战', '汪云飞', 79.00, 10, 'Spring Boot 入门与实战示例。'),
+  ('深入理解 Java 虚拟机', '周志明', 129.00, 5, 'JVM 原理、内存模型与调优实践。');

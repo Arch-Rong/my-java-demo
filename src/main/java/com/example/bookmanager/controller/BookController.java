@@ -19,7 +19,7 @@ public class BookController {
         return bookService.createBook(book);
     }
 
-        @GetMapping("/{id}")
+    @GetMapping("/{id}")
     public Book getBook(@PathVariable Long id) {
         return bookService.getBookById(id);
     }
